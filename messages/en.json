@@ -91,7 +91,8 @@
     "roles": {
       "managementBoard": "Executives",
       "politician": "Politicians",
-      "hedgeFund": "Hedge Funds"
+      "hedgeFund": "Hedge Funds",
+      "shortSeller": "Short sellers"
     },
     "hero": {
       "managementBoard": {
@@ -108,6 +109,12 @@
         "eyebrow": "Live data from SEC EDGAR (13F, quarterly)",
         "highlight": "by hedge funds.",
         "subject": "hedge funds"
+      },
+      "shortSeller": {
+        "eyebrow": "Official registers: Bundesanzeiger & AFM",
+        "titlePrefix": "Who is shorting",
+        "highlight": "which stock?",
+        "subtitle": "Hedge funds must disclose short positions of 0.5% of share capital or more. See who is betting against which stock – and whether the position is growing or shrinking."
       }
     },
     "titlePrefix": "Insider Trades",
@@ -119,6 +126,23 @@
     "loadError": "Data couldn't be loaded right now. Please try again shortly.",
     "back": "← Back",
     "next": "Next →",
+    "shortSellerNote": "Currently available: Germany, Netherlands. Since July 2026 the UK no longer publishes holder names.",
+    "openShortPositions": "Open short positions",
+    "shortSellerPaywall": "Disclosed hedge fund short positions (who is shorting which stock, incl. changes) are part of tradeinsider Pro.",
+    "shortSearchPlaceholder": "Search company, short seller or ISIN…",
+    "allCountries": "All countries",
+    "shortSellerFootnote": "Source: Bundesanzeiger (net short positions) and AFM (netto shortposities), updated daily. Positions of 0.5% of issued share capital or more are published; once a position falls below that, it disappears from the list. Change in percentage points versus the holder's previous notification. Not investment advice.",
+    "shortTable": {
+      "date": "Date",
+      "company": "Company",
+      "holder": "Short seller",
+      "country": "Country",
+      "position": "Position",
+      "change": "Change",
+      "new": "New",
+      "pp": "pp",
+      "empty": "No open short positions found."
+    },
     "searchPlaceholder": "Search company or ticker…",
     "table": {
       "company": "Company",
