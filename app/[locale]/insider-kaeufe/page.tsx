@@ -6,6 +6,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { RoleToggle } from "@/components/RoleToggle";
 import { TransactionsTable, type TransactionRow, type StockQuote } from "@/components/TransactionsTable";
 import { PaywallCard } from "@/components/PaywallCard";
+import { ShortSellerView } from "./ShortSellerView";
 import { applyBaseFilters, applySignalRange, fetchDistinctValues, fetchSignalCounts } from "@/lib/columnFilters";
 import { getEurRates } from "@/lib/fxRates";
 import type { Locale } from "@/i18n/routing";
@@ -51,6 +52,12 @@ export default async function InsiderKaeufePage({ params, searchParams }: PagePr
   const t = await getTranslations("insiderKaeufe");
   const q = (sp.q ?? "").trim().slice(0, 100);
   const page = Math.max(1, Number(sp.page) || 1);
+
+  // Shortseller (offengelegte Leerverkaufspositionen) hat eine eigene
+  // Datenquelle und Tabelle — siehe ShortSellerView.tsx.
+  if (sp.role === "short_seller") {
+    return <ShortSellerView locale={locale} q={q} page={page} country={sp.country} />;
+  }
   const role: Role = isRole(sp.role ?? "") ? (sp.role as Role) : "management_board";
   const company = (sp.company ?? "").trim().slice(0, 200) || undefined;
   const insider = (sp.insider ?? "").trim().slice(0, 200) || undefined;

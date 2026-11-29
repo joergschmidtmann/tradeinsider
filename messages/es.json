@@ -91,7 +91,8 @@
     "roles": {
       "managementBoard": "Directivos",
       "politician": "Políticos",
-      "hedgeFund": "Fondos de Cobertura"
+      "hedgeFund": "Fondos de Cobertura",
+      "shortSeller": "Bajistas"
     },
     "hero": {
       "managementBoard": {
@@ -108,6 +109,12 @@
         "eyebrow": "Datos en vivo de SEC EDGAR (13F, trimestral)",
         "highlight": "de fondos de cobertura.",
         "subject": "los fondos de cobertura"
+      },
+      "shortSeller": {
+        "eyebrow": "Registros oficiales: Bundesanzeiger y AFM",
+        "titlePrefix": "¿Quién está en corto",
+        "highlight": "en qué acción?",
+        "subtitle": "Los fondos deben comunicar las posiciones cortas a partir del 0,5 % del capital. Aquí ves quién apuesta contra qué acción y si la posición crece o se reduce."
       }
     },
     "titlePrefix": "Compras de Insiders",
@@ -119,6 +126,23 @@
     "loadError": "No se pudieron cargar los datos en este momento. Inténtalo de nuevo en un momento.",
     "back": "← Atrás",
     "next": "Siguiente →",
+    "shortSellerNote": "Disponible actualmente: Alemania, Países Bajos. Desde julio de 2026, el Reino Unido ya no publica nombres.",
+    "openShortPositions": "Posiciones cortas abiertas",
+    "shortSellerPaywall": "Las posiciones cortas comunicadas por fondos (quién está en corto en qué acción, incl. cambios) forman parte de tradeinsider Pro.",
+    "shortSearchPlaceholder": "Buscar empresa, bajista o ISIN…",
+    "allCountries": "Todos los países",
+    "shortSellerFootnote": "Fuente: Bundesanzeiger (posiciones cortas netas) y AFM (netto shortposities), actualizado a diario. Se publican posiciones a partir del 0,5 % del capital emitido; si una posición cae por debajo, desaparece de la lista. Cambio en puntos porcentuales frente a la comunicación anterior del mismo titular. No es asesoramiento de inversión.",
+    "shortTable": {
+      "date": "Fecha",
+      "company": "Empresa",
+      "holder": "Bajista",
+      "country": "País",
+      "position": "Posición",
+      "change": "Cambio",
+      "new": "Nueva",
+      "pp": "p.p.",
+      "empty": "No se encontraron posiciones cortas abiertas."
+    },
     "searchPlaceholder": "Buscar empresa o ticker…",
     "table": {
       "company": "Empresa",

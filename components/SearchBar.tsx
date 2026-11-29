@@ -11,6 +11,7 @@ export function SearchBar({
   date,
   signal,
   locale,
+  placeholder,
 }: {
   initialQuery: string;
   role: string;
@@ -20,6 +21,7 @@ export function SearchBar({
   date?: string;
   signal?: string;
   locale: Locale;
+  placeholder?: string;
 }) {
   const t = useTranslations("insiderKaeufe");
   const action = getPathname({ href: "/insider-kaeufe", locale });
@@ -47,7 +49,7 @@ export function SearchBar({
           type="text"
           name="q"
           defaultValue={initialQuery}
-          placeholder={t("searchPlaceholder")}
+          placeholder={placeholder ?? t("searchPlaceholder")}
           className="w-full rounded-full border border-border bg-surface py-2.5 pr-4 pl-10 text-sm text-foreground placeholder:text-muted outline-none focus:border-white/25"
         />
       </div>
