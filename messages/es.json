@@ -126,11 +126,38 @@
     "loadError": "No se pudieron cargar los datos en este momento. Inténtalo de nuevo en un momento.",
     "back": "← Atrás",
     "next": "Siguiente →",
-    "shortSellerNote": "Disponible actualmente: Alemania, Países Bajos. Desde julio de 2026, el Reino Unido ya no publica nombres.",
-    "openShortPositions": "Posiciones cortas abiertas",
     "shortSellerPaywall": "Las posiciones cortas comunicadas por fondos (quién está en corto en qué acción, incl. cambios) forman parte de tradeinsider Pro.",
-    "shortSearchPlaceholder": "Buscar empresa, bajista o ISIN…",
     "allCountries": "Todos los países",
+    "shortViews": {
+      "positions": {
+        "label": "Posiciones",
+        "heading": "Posiciones cortas abiertas",
+        "note": "Comunicaciones obligatorias desde el 0,5 % · actualmente Alemania y Países Bajos. Desde julio de 2026, el Reino Unido ya no publica nombres.",
+        "searchPlaceholder": "Buscar empresa, bajista o ISIN…"
+      },
+      "reports": {
+        "label": "Informes",
+        "heading": "Informes bajistas",
+        "note": "Publicaciones de Muddy Waters, Viceroy, Spruce Point, Blue Orca, Grizzly, Fuzzy Panda y Morpheus.",
+        "searchPlaceholder": "Buscar empresa, bajista, ticker o palabra clave…"
+      },
+      "focus": {
+        "label": "Acciones en el foco",
+        "heading": "Acciones en el punto de mira de los bajistas",
+        "note": "Cada acción sobre la que un bajista ha publicado un informe, con la fecha del primer informe.",
+        "searchPlaceholder": "Buscar empresa, bajista o ticker…"
+      }
+    },
+    "shortReports": {
+      "date": "Fecha",
+      "shortSeller": "Bajista",
+      "stock": "Acción",
+      "report": "Informe",
+      "publishedOn": "Fecha de publicación",
+      "empty": "No se encontraron informes.",
+      "followUps": "{count, plural, one {+ # informe posterior} other {+ # informes posteriores}}, último {date}"
+    },
+    "shortReportsFootnote": "Fuente: webs de los propios bajistas, consultadas varias veces al día. Solo se muestran título, fecha y acción afectada con enlace al original; los informes pertenecen a sus editores. Los informes bajistas reflejan la opinión de participantes que se benefician de caídas de precio: no son análisis neutrales ni asesoramiento de inversión.",
     "shortSellerFootnote": "Fuente: Bundesanzeiger (posiciones cortas netas) y AFM (netto shortposities), actualizado a diario. Se publican posiciones a partir del 0,5 % del capital emitido; si una posición cae por debajo, desaparece de la lista. Cambio en puntos porcentuales frente a la comunicación anterior del mismo titular. No es asesoramiento de inversión.",
     "shortTable": {
       "date": "Fecha",

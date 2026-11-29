@@ -18,6 +18,7 @@
     "ingest:prices": "tsx scripts/ingest-prices.ts",
     "ingest:analysis": "tsx scripts/ingest-analysis.ts",
     "ingest:short-positions": "tsx scripts/ingest-short-positions.ts",
+    "ingest:short-reports": "tsx scripts/ingest-short-reports.ts",
     "test": "tsx --test \"lib/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "backfill:insider-scores": "tsx scripts/backfill-insider-scores.ts",
     "setup:stripe": "tsx scripts/setup-stripe.ts"
