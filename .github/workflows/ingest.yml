@@ -14,7 +14,26 @@ on:
     - cron: "50 */6 * * *" # Short-Reports (Muddy Waters, Viceroy, Spruce Point, …) — campaigns move fast, check every 6h
     - cron: "35 7 * * *" # Shortseller (Bundesanzeiger, AFM) — registers update once per business day
     - cron: "40 22 * * 1-5" # Aktienanalyse (EODHD) — after the US close, so US and EU prices are final for the day
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Nur diesen Abruf starten (Standard: alle)"
+        type: choice
+        default: all
+        options:
+          - all
+          - us
+          - de
+          - us-politicians
+          - hedge-funds
+          - es
+          - se
+          - nl
+          - be
+          - prices
+          - analysis
+          - short-positions
+          - short-reports
 
 jobs:
   ingest:
@@ -30,7 +49,7 @@ jobs:
       - run: npm ci
 
       - name: Ingest US (SEC EDGAR)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '*/15 * * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'us')) || github.event.schedule == '*/15 * * * *')
         run: npm run ingest
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -38,7 +57,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Ingest Germany (EQS News)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 * * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'de')) || github.event.schedule == '0 * * * *')
         run: npm run ingest:de
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -46,14 +65,14 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Ingest US politicians (House Stock Watcher)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 */6 * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'us-politicians')) || github.event.schedule == '0 */6 * * *')
         run: npm run ingest:us-politicians
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: Ingest hedge funds (SEC 13F)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 6 * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'hedge-funds')) || github.event.schedule == '0 6 * * *')
         run: npm run ingest:hedge-funds
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -61,7 +80,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Ingest Spain (CNMV)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '30 * * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'es')) || github.event.schedule == '30 * * * *')
         run: npm run ingest:es
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -69,7 +88,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Ingest Sweden (Finansinspektionen)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '45 * * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'se')) || github.event.schedule == '45 * * * *')
         run: npm run ingest:se
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -77,7 +96,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Ingest Netherlands (AFM)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '10 * * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'nl')) || github.event.schedule == '10 * * * *')
         run: npm run ingest:nl
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -85,7 +104,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Ingest Belgium (FSMA)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 * * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'be')) || github.event.schedule == '20 * * * *')
         run: npm run ingest:be
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -93,7 +112,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Update US stock quotes (Twelve Data)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'prices')) || github.event.schedule == '0 5 * * *')
         run: npm run ingest:prices
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -101,7 +120,7 @@ jobs:
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
 
       - name: Stock analysis (EODHD)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '40 22 * * 1-5')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'analysis')) || github.event.schedule == '40 22 * * 1-5')
         run: npm run ingest:analysis
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -109,7 +128,7 @@ jobs:
           EODHD_API_TOKEN: ${{ secrets.EODHD_API_TOKEN }}
 
       - name: Short positions (Bundesanzeiger, AFM)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '35 7 * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'short-positions')) || github.event.schedule == '35 7 * * *')
         run: npm run ingest:short-positions
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -117,7 +136,7 @@ jobs:
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
 
       - name: Short-seller reports (Muddy Waters, Viceroy, Spruce Point, Blue Orca, Grizzly, Fuzzy Panda, Morpheus)
-        if: always() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '50 */6 * * *')
+        if: always() && ((github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'short-reports')) || github.event.schedule == '50 */6 * * *')
         run: npm run ingest:short-reports
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
