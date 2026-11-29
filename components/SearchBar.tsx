@@ -12,6 +12,7 @@ export function SearchBar({
   signal,
   locale,
   placeholder,
+  extraParams,
 }: {
   initialQuery: string;
   role: string;
@@ -22,6 +23,8 @@ export function SearchBar({
   signal?: string;
   locale: Locale;
   placeholder?: string;
+  /** Weitere Parameter, die bei einer neuen Suche erhalten bleiben sollen. */
+  extraParams?: Record<string, string>;
 }) {
   const t = useTranslations("insiderKaeufe");
   const action = getPathname({ href: "/insider-kaeufe", locale });
@@ -34,6 +37,9 @@ export function SearchBar({
       {country && <input type="hidden" name="country" value={country} />}
       {date && <input type="hidden" name="date" value={date} />}
       {signal && <input type="hidden" name="signal" value={signal} />}
+      {Object.entries(extraParams ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <div className="relative max-w-md">
         <svg
           viewBox="0 0 24 24"

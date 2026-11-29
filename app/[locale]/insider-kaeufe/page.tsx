@@ -43,6 +43,7 @@ interface PageProps {
     country?: string;
     date?: string;
     signal?: string;
+    view?: string;
   }>;
 }
 
@@ -56,7 +57,7 @@ export default async function InsiderKaeufePage({ params, searchParams }: PagePr
   // Shortseller (offengelegte Leerverkaufspositionen) hat eine eigene
   // Datenquelle und Tabelle — siehe ShortSellerView.tsx.
   if (sp.role === "short_seller") {
-    return <ShortSellerView locale={locale} q={q} page={page} country={sp.country} />;
+    return <ShortSellerView locale={locale} q={q} page={page} country={sp.country} view={sp.view} />;
   }
   const role: Role = isRole(sp.role ?? "") ? (sp.role as Role) : "management_board";
   const company = (sp.company ?? "").trim().slice(0, 200) || undefined;

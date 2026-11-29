@@ -126,11 +126,38 @@
     "loadError": "Data couldn't be loaded right now. Please try again shortly.",
     "back": "← Back",
     "next": "Next →",
-    "shortSellerNote": "Currently available: Germany, Netherlands. Since July 2026 the UK no longer publishes holder names.",
-    "openShortPositions": "Open short positions",
     "shortSellerPaywall": "Disclosed hedge fund short positions (who is shorting which stock, incl. changes) are part of tradeinsider Pro.",
-    "shortSearchPlaceholder": "Search company, short seller or ISIN…",
     "allCountries": "All countries",
+    "shortViews": {
+      "positions": {
+        "label": "Positions",
+        "heading": "Open short positions",
+        "note": "Mandatory disclosures from 0.5% · currently Germany and the Netherlands. Since July 2026 the UK no longer publishes names.",
+        "searchPlaceholder": "Search company, short seller or ISIN…"
+      },
+      "reports": {
+        "label": "Reports",
+        "heading": "Short reports",
+        "note": "Publications by Muddy Waters, Viceroy, Spruce Point, Blue Orca, Grizzly, Fuzzy Panda and Morpheus.",
+        "searchPlaceholder": "Search company, short seller, ticker or keyword…"
+      },
+      "focus": {
+        "label": "Stocks in focus",
+        "heading": "Stocks targeted by short sellers",
+        "note": "Every stock a short seller has published a report on – with the date of the first report.",
+        "searchPlaceholder": "Search company, short seller or ticker…"
+      }
+    },
+    "shortReports": {
+      "date": "Date",
+      "shortSeller": "Short seller",
+      "stock": "Stock",
+      "report": "Report",
+      "publishedOn": "Publication date",
+      "empty": "No reports found.",
+      "followUps": "{count, plural, one {+ # follow-up} other {+ # follow-ups}}, latest {date}"
+    },
+    "shortReportsFootnote": "Source: the short sellers' own websites, checked several times a day. Only title, date and target stock are shown, with a link to the original; the reports themselves belong to their publishers. Short reports reflect the views of market participants who profit from falling prices – they are not neutral research and not investment advice.",
     "shortSellerFootnote": "Source: Bundesanzeiger (net short positions) and AFM (netto shortposities), updated daily. Positions of 0.5% of issued share capital or more are published; once a position falls below that, it disappears from the list. Change in percentage points versus the holder's previous notification. Not investment advice.",
     "shortTable": {
       "date": "Date",

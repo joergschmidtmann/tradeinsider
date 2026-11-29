@@ -126,11 +126,38 @@
     "loadError": "Daten konnten gerade nicht geladen werden. Bitte gleich nochmal versuchen.",
     "back": "← Zurück",
     "next": "Weiter →",
-    "shortSellerNote": "Aktuell verfügbar: Deutschland, Niederlande. Großbritannien veröffentlicht seit Juli 2026 keine Namen mehr.",
-    "openShortPositions": "Offene Shortpositionen",
     "shortSellerPaywall": "Die offengelegten Shortpositionen von Hedgefonds (wer shortet welche Aktie, inkl. Veränderung) sind Teil von tradeinsider Pro.",
-    "shortSearchPlaceholder": "Firma, Shortseller oder ISIN suchen…",
     "allCountries": "Alle Länder",
+    "shortViews": {
+      "positions": {
+        "label": "Positionen",
+        "heading": "Offene Shortpositionen",
+        "note": "Pflichtmeldungen ab 0,5 % · aktuell Deutschland und Niederlande. Großbritannien veröffentlicht seit Juli 2026 keine Namen mehr.",
+        "searchPlaceholder": "Firma, Shortseller oder ISIN suchen…"
+      },
+      "reports": {
+        "label": "Reports",
+        "heading": "Short-Reports",
+        "note": "Veröffentlichungen von Muddy Waters, Viceroy, Spruce Point, Blue Orca, Grizzly, Fuzzy Panda und Morpheus.",
+        "searchPlaceholder": "Firma, Shortseller, Ticker oder Stichwort suchen…"
+      },
+      "focus": {
+        "label": "Aktien im Fokus",
+        "heading": "Aktien im Fokus der Shortseller",
+        "note": "Jede Aktie, gegen die ein Shortseller einen Report veröffentlicht hat – mit Datum des ersten Reports.",
+        "searchPlaceholder": "Firma, Shortseller oder Ticker suchen…"
+      }
+    },
+    "shortReports": {
+      "date": "Datum",
+      "shortSeller": "Shortseller",
+      "stock": "Aktie",
+      "report": "Report",
+      "publishedOn": "Datum der Veröffentlichung",
+      "empty": "Keine Reports gefunden.",
+      "followUps": "{count, plural, one {+ # Folgereport} other {+ # Folgereports}}, zuletzt {date}"
+    },
+    "shortReportsFootnote": "Quelle: Websites der jeweiligen Shortseller, mehrmals täglich abgerufen. Angezeigt werden nur Titel, Datum und betroffene Aktie mit Link zum Original; die Berichte selbst liegen bei den Herausgebern. Short-Reports geben die Meinung von Marktteilnehmern wieder, die von fallenden Kursen profitieren – sie sind keine neutrale Analyse und keine Anlageberatung.",
     "shortSellerFootnote": "Quelle: Bundesanzeiger (Netto-Leerverkaufspositionen) und AFM (Netto shortposities), täglich aktualisiert. Veröffentlicht werden Positionen ab 0,5 % des ausgegebenen Aktienkapitals; fällt eine Position darunter, verschwindet sie aus der Liste. Veränderung in Prozentpunkten gegenüber der vorherigen Meldung desselben Inhabers. Keine Anlageberatung.",
     "shortTable": {
       "date": "Datum",
