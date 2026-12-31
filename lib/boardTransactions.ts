@@ -10,17 +10,22 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // nicht; dann wird auf die bisherige direkte Tabellenabfrage zurückgefallen
 // (die ohne die neuen Policies noch für alle lesbar ist).
 
+// PostgREST-Fehlercode: Funktion existiert nicht (Migration fehlt noch).
+const FUNCTION_NOT_FOUND = "PGRST202";
+
 const BOARD_ROLES = ["management_board", "supervisory_board"];
 
 /** Nur Volumen und Währung der Vorstandskäufe im Zeitraum — für die
- * öffentliche Wochenstatistik der Startseite (keine Namen). */
+ * öffentliche Wochenstatistik der Startseite (keine Namen). `null`, wenn die
+ * Datenbank nicht antwortet — das ist etwas anderes als "keine Käufe". */
 export async function fetchBoardPurchaseValues(
   supabase: SupabaseClient,
   from: string,
   to: string
-): Promise<{ total_value: number | null; currency: string }[]> {
+): Promise<{ total_value: number | null; currency: string }[] | null> {
   const { data, error } = await supabase.rpc("board_purchase_values", { p_from: from, p_to: to });
   if (!error) return (data ?? []) as { total_value: number | null; currency: string }[];
+  if (error.code !== FUNCTION_NOT_FOUND) return null;
 
   const fallback = await supabase
     .from("transactions")
@@ -29,7 +34,7 @@ export async function fetchBoardPurchaseValues(
     .eq("transaction_code", "P")
     .gte("transaction_date", from)
     .lte("transaction_date", to);
-  return fallback.data ?? [];
+  return fallback.error ? null : fallback.data;
 }
 
 export interface BoardTransactionRow {

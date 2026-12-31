@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { SUPABASE_REQUEST_LIMITS } from "@/lib/supabase/requestLimits";
 
 /** Auth-aware client for Server Components, Server Actions and Route Handlers.
  * Reads/writes the session via cookies, so `auth.getUser()` reflects the
@@ -14,6 +15,7 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
+    ...SUPABASE_REQUEST_LIMITS,
     cookies: {
       getAll() {
         return cookieStore.getAll();

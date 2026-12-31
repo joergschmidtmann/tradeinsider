@@ -20,6 +20,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Obergrenze für jede Seite. Der Vercel-Standard (300 s) hielt beim Ausfall am
+// 31.12.2026 Tausende Aufrufe minutenlang offen.
+export const maxDuration = 30;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

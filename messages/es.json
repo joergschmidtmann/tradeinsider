@@ -1,4 +1,9 @@
 {
+  "errorPage": {
+    "title": "Algo ha salido mal",
+    "description": "No se ha podido cargar la página. Inténtalo de nuevo en unos minutos.",
+    "retry": "Reintentar"
+  },
   "nav": {
     "home": "Inicio",
     "insiderKaeufe": "Compras de Insiders",

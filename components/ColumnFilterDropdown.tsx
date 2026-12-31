@@ -80,6 +80,7 @@ export function ColumnFilterDropdown({ label, paramName, values, role, q, compan
           <Link
             key={option.value}
             href={{ pathname: "/insider-kaeufe", query: { ...baseQuery, [paramName]: option.value } }}
+            rel="nofollow"
             className={
               option.value === activeValue
                 ? "block truncate rounded-lg bg-surface px-2.5 py-1.5 text-foreground"

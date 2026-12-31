@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
+import { SUPABASE_REQUEST_LIMITS } from "@/lib/supabase/requestLimits";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -27,6 +28,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   const supabase = createServerClient(url, anonKey, {
+    ...SUPABASE_REQUEST_LIMITS,
     cookies: {
       getAll() {
         return request.cookies.getAll();
