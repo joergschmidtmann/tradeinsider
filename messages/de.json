@@ -1,4 +1,9 @@
 {
+  "errorPage": {
+    "title": "Das hat gerade nicht geklappt",
+    "description": "Die Seite konnte nicht geladen werden. Bitte versuche es in ein paar Minuten noch einmal.",
+    "retry": "Erneut versuchen"
+  },
   "nav": {
     "home": "Home",
     "insiderKaeufe": "Insider Käufe",

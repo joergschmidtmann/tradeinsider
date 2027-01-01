@@ -30,6 +30,13 @@ export function applyBaseFilters(query: any, filters: BaseTransactionFilters) {
   return query;
 }
 
+/** Alle Listen hier werfen bei einem Datenbankfehler, statt leer zu bleiben:
+ * So landet ein Ausfall nicht als "keine Werte" im Cache
+ * (lib/publicTransactions.ts). Die Seite fängt den Fehler ab. */
+function queryError(error: { message?: string }): Error {
+  return new Error(`column filters: ${error.message || "request failed"}`);
+}
+
 export interface ColumnFilterOption {
   value: string;
   label?: string;
@@ -64,10 +71,10 @@ export async function fetchDistinctValues(
 
   const query = applyBaseFilters(supabase.from("transactions").select(column), filters).range(0, 999);
   const { data, error } = await query;
-  if (error || !data) return [];
+  if (error) throw queryError(error);
 
   const counts = new Map<string, number>();
-  for (const row of data as Record<string, string | null>[]) {
+  for (const row of (data ?? []) as Record<string, string | null>[]) {
     const value = row[column];
     if (!value) continue;
     counts.set(value, (counts.get(value) ?? 0) + 1);
@@ -94,7 +101,7 @@ async function fetchHedgeFundCounts(supabase: SupabaseClient, filters: BaseTrans
         supabase.from("transactions").select("id", { count: "exact", head: true }),
         filters
       ).eq("owner_name", fund.name);
-      if (error) throw error;
+      if (error) throw queryError(error);
       return { value: fund.name, count: count ?? 0 };
     })
   );
@@ -112,7 +119,7 @@ async function fetchCountryCounts(supabase: SupabaseClient, filters: BaseTransac
         supabase.from("transactions").select("id", { count: "exact", head: true }),
         filters
       ).eq("source_country", country.code);
-      if (error) throw error;
+      if (error) throw queryError(error);
       return { value: country.code, label: countryLabel(country.code, locale), count: count ?? 0 };
     })
   );
@@ -132,10 +139,10 @@ const INTL_LOCALES: Record<Locale, string> = { de: "de-DE", en: "en-US", es: "es
 async function fetchDateCounts(supabase: SupabaseClient, filters: BaseTransactionFilters, locale: Locale): Promise<ColumnFilterOption[]> {
   const query = applyBaseFilters(supabase.from("transactions").select("transaction_date"), filters).range(0, 999);
   const { data, error } = await query;
-  if (error || !data) return [];
+  if (error) throw queryError(error);
 
   const counts = new Map<string, number>();
-  for (const row of data as { transaction_date: string }[]) {
+  for (const row of (data ?? []) as { transaction_date: string }[]) {
     counts.set(row.transaction_date, (counts.get(row.transaction_date) ?? 0) + 1);
   }
 
@@ -161,7 +168,7 @@ export async function fetchSignalCounts(supabase: SupabaseClient, filters: BaseT
       let q = applyBaseFilters(supabase.from("transactions").select("id", { count: "exact", head: true }), filters);
       q = applySignalRange(q, tier);
       const { count, error } = await q;
-      if (error) throw error;
+      if (error) throw queryError(error);
       return { value: tier, count: count ?? 0 };
     })
   );

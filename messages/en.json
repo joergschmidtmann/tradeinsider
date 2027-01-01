@@ -1,4 +1,9 @@
 {
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "This page could not be loaded. Please try again in a few minutes.",
+    "retry": "Try again"
+  },
   "nav": {
     "home": "Home",
     "insiderKaeufe": "Insider Trades",

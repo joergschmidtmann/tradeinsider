@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createSupabaseReadClient } from "@/lib/supabaseClient";
 import { fetchBoardPurchaseValues } from "@/lib/boardTransactions";
@@ -7,7 +9,7 @@ import { getEurRates, convertToEur } from "@/lib/fxRates";
 import { COUNTRIES } from "@/lib/countries";
 import { weekRangeInBerlin } from "@/lib/weekRange";
 import { HeroHeadline, type HeroHeadlineLine } from "@/components/HeroHeadline";
-import type { Locale } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 
 // Without this, Next statically prerenders the homepage at build time (no
 // cookies()/headers() call here to trigger dynamic rendering automatically,
@@ -49,6 +51,10 @@ interface PageProps {
 
 export default async function Home({ params }: PageProps) {
   const { locale } = await params;
+  // Unbekannte Dateinamen ("/foo.txt") laufen am Proxy vorbei und kommen hier
+  // als Sprache an: 404 statt Serverfehler.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
   const t = await getTranslations("home");
   const uiLocale = INTL_LOCALES[locale];
   const numberFormatter = new Intl.NumberFormat(uiLocale);
@@ -73,6 +79,8 @@ export default async function Home({ params }: PageProps) {
     eur: row.total_value === null ? null : row.currency === "EUR" ? row.total_value : convertToEur(row.total_value, row.currency, eurRates),
   }));
   const rows = rowsWithEur.filter((row) => row.eur === null || row.eur <= OUTLIER_EUR_THRESHOLD);
+  // Ohne Antwort der Datenbank "–" zeigen, nicht 0.
+  const statsAvailable = weekRows !== null;
   const purchasesLastWeek = rows.length;
   const volumeLastWeekEur = rows.reduce((sum, row) => sum + (row.eur ?? 0), 0);
   const countriesLive = COUNTRIES.length;
@@ -217,7 +225,7 @@ export default async function Home({ params }: PageProps) {
           <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="grid grid-cols-3 gap-6 sm:gap-10">
               <div>
-                <div className="font-mono text-2xl font-bold text-foreground sm:text-3xl">{numberFormatter.format(purchasesLastWeek)}</div>
+                <div className="font-mono text-2xl font-bold text-foreground sm:text-3xl">{statsAvailable ? numberFormatter.format(purchasesLastWeek) : "–"}</div>
                 <div className="mt-1 text-xs text-muted">
                   {t("finalCta.stats.purchasesLabel")}
                   <br />
@@ -225,7 +233,7 @@ export default async function Home({ params }: PageProps) {
                 </div>
               </div>
               <div>
-                <div className="font-mono text-2xl font-bold text-foreground sm:text-3xl">{formatCompactEur(volumeLastWeekEur, uiLocale)}</div>
+                <div className="font-mono text-2xl font-bold text-foreground sm:text-3xl">{statsAvailable ? formatCompactEur(volumeLastWeekEur, uiLocale) : "–"}</div>
                 <div className="mt-1 text-xs text-muted">
                   {t("finalCta.stats.volumeLabel")}
                   <br />

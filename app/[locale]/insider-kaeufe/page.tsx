@@ -4,10 +4,11 @@ import { Link } from "@/i18n/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SearchBar } from "@/components/SearchBar";
 import { RoleToggle } from "@/components/RoleToggle";
-import { TransactionsTable, type TransactionRow, type StockQuote } from "@/components/TransactionsTable";
+import { TransactionsTable, type TransactionRow } from "@/components/TransactionsTable";
 import { PaywallCard } from "@/components/PaywallCard";
 import { ShortSellerView } from "./ShortSellerView";
-import { applyBaseFilters, applySignalRange, fetchDistinctValues, fetchSignalCounts } from "@/lib/columnFilters";
+import { applyBaseFilters, applySignalRange, fetchDistinctValues, fetchSignalCounts, type ColumnFilterOption } from "@/lib/columnFilters";
+import { getPublicFilterOptions, getPublicFirstPage, fetchQuotes, TRANSACTION_COLUMNS, type TransactionPage } from "@/lib/publicTransactions";
 import { getEurRates } from "@/lib/fxRates";
 import type { Locale } from "@/i18n/routing";
 
@@ -31,6 +32,16 @@ const ROLE_KEYS: Record<Role, "managementBoard" | "politician" | "hedgeFund"> = 
   politician: "politician",
   hedge_fund: "hedgeFund",
 };
+
+interface FilterOptions {
+  company: ColumnFilterOption[];
+  insider: ColumnFilterOption[];
+  country: ColumnFilterOption[];
+  date: ColumnFilterOption[];
+  signal: ColumnFilterOption[];
+}
+
+const NO_OPTIONS: FilterOptions = { company: [], insider: [], country: [], date: [], signal: [] };
 
 interface PageProps {
   params: Promise<{ locale: Locale }>;
@@ -105,7 +116,7 @@ export default async function InsiderKaeufePage({ params, searchParams }: PagePr
     supabase
       .from("transactions")
       .select(
-        "id, issuer_name, issuer_ticker, owner_name, owner_title, source_country, transaction_date, shares, price_per_share, total_value, amount_range, currency, filing_url",
+        TRANSACTION_COLUMNS,
         { count: "exact" }
       ),
     baseFilters
@@ -120,31 +131,49 @@ export default async function InsiderKaeufePage({ params, searchParams }: PagePr
   if (date) query = query.eq("transaction_date", date);
   if (signal) query = applySignalRange(query, signal);
 
-  const [{ data, error, count }, companyOptions, insiderOptions, countryOptions, dateOptions, signalOptions, eurRates] = gated
-    ? [{ data: [], error: null, count: 0 }, [], [], [], [], [], {}]
+  // Die freien Reiter kommen, soweit für alle gleich, aus dem Zwischenspeicher
+  // (lib/publicTransactions.ts). Vorstand-Daten sind Pro-only und werden immer
+  // mit der Nutzer-Session gelesen.
+  const loadRows = async (): Promise<TransactionPage> => {
+    if (role !== "management_board" && page === 1 && !q && !company && !insider && !country && !date && !signal) {
+      return getPublicFirstPage(role, PAGE_SIZE);
+    }
+    const { data, error, count } = await query;
+    if (error) throw new Error(`transactions: ${error.message || "request failed"}`);
+    const loaded = (data ?? []) as TransactionRow[];
+    return { data: loaded, count, quotes: await fetchQuotes(supabase, loaded) };
+  };
+  const loadOptions = async (): Promise<FilterOptions> => {
+    if (role !== "management_board" && !q) {
+      return { ...NO_OPTIONS, ...(await getPublicFilterOptions(role, locale)) };
+    }
+    const [companyList, insiderList, countryList, dateList, signalList] = await Promise.all([
+      fetchDistinctValues(supabase, "issuer_name", baseFilters, locale),
+      fetchDistinctValues(supabase, "owner_name", baseFilters, locale),
+      isVorstand ? fetchDistinctValues(supabase, "source_country", baseFilters, locale) : [],
+      fetchDistinctValues(supabase, "transaction_date", baseFilters, locale),
+      isVorstand ? fetchSignalCounts(supabase, baseFilters) : [],
+    ]);
+    return { company: companyList, insider: insiderList, country: countryList, date: dateList, signal: signalList };
+  };
+
+  // Fehlen nur die Filterlisten, bleibt die Tabelle trotzdem nutzbar.
+  const [result, options, eurRates] = gated
+    ? [{ data: [], count: 0, quotes: {} }, NO_OPTIONS, {}]
     : await Promise.all([
-        query,
-        fetchDistinctValues(supabase, "issuer_name", baseFilters, locale),
-        fetchDistinctValues(supabase, "owner_name", baseFilters, locale),
-        isVorstand ? fetchDistinctValues(supabase, "source_country", baseFilters, locale) : Promise.resolve([]),
-        fetchDistinctValues(supabase, "transaction_date", baseFilters, locale),
-        isVorstand ? fetchSignalCounts(supabase, baseFilters) : Promise.resolve([]),
+        loadRows().catch((error) => {
+          console.error(error);
+          return null;
+        }),
+        loadOptions().catch((error) => {
+          console.error(error);
+          return NO_OPTIONS;
+        }),
         getEurRates(),
       ]);
-  const rows = (data ?? []) as TransactionRow[];
+  const count = result?.count ?? null;
+  const rows: TransactionRow[] = result?.data ?? [];
   const hasNextPage = count !== null && to + 1 < count;
-
-  // Performance-since-purchase badge: only US tickers have a quote (see
-  // scripts/ingest-prices.ts), so this is a no-op extra round trip for the
-  // Vorstand/politician/hedge-fund tabs' non-US rows.
-  const tickers = [...new Set(rows.map((row) => row.issuer_ticker).filter((t): t is string => !!t))];
-  const quotes: Record<string, StockQuote> = {};
-  if (tickers.length > 0) {
-    const { data: quoteRows } = await supabase.from("stock_quotes").select("ticker, price, currency").in("ticker", tickers);
-    for (const q of quoteRows ?? []) {
-      quotes[q.ticker] = { price: q.price, currency: q.currency };
-    }
-  }
 
   return (
     <main className="flex-1">
@@ -189,17 +218,17 @@ export default async function InsiderKaeufePage({ params, searchParams }: PagePr
               />
             </div>
 
-            {error ? (
+            {result === null ? (
               <p className="text-sm text-red-400">{t("loadError")}</p>
             ) : (
               <>
                 <TransactionsTable
                   rows={rows}
-                  companyOptions={companyOptions}
-                  insiderOptions={insiderOptions}
-                  countryOptions={countryOptions}
-                  dateOptions={dateOptions}
-                  signalOptions={signalOptions}
+                  companyOptions={options.company}
+                  insiderOptions={options.insider}
+                  countryOptions={options.country}
+                  dateOptions={options.date}
+                  signalOptions={options.signal}
                   role={role}
                   q={q}
                   company={company}
@@ -211,7 +240,7 @@ export default async function InsiderKaeufePage({ params, searchParams }: PagePr
                   showCountry={isVorstand}
                   eurRates={eurRates}
                   locale={locale}
-                  quotes={quotes}
+                  quotes={result.quotes}
                 />
                 <div className="mt-6 flex items-center justify-between text-sm">
                   {page > 1 ? (
